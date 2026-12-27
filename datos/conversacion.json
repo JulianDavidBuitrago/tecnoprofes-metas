@@ -41,7 +41,7 @@
     {
       "titulo": "Cuente quién es",
       "hacer": "Treinta segundos, con pausas. Una historia corta vale más que una lista de servicios.",
-      "decir": "Yo soy ingeniera y profesora. | En clase veo lo que pasa cuando a alguien se le daña el computador la noche antes de entregar un trabajo. | Por eso creé TecnoProfes.",
+      "decir": "Yo soy ingeniero y profesor. | En clase veo lo que pasa cuando a alguien se le daña el computador la noche antes de entregar un trabajo. | Por eso creé TecnoProfes.",
       "clave": "Cambie el ejemplo por un caso real suyo. Hable despacio y termine cada frase antes de empezar la siguiente.",
       "voz": "obama",
       "segundos": 40
@@ -140,7 +140,7 @@
         "Cable HDMI de 5 m",
         "Mouse Genius NX-7000"
       ],
-      "texto": "Profe, ¿le ha tocado empezar la clase buscando un cable? El Kit Docente trae cable HDMI de 5 metros, memoria Kodak de 64 GB y mouse inalámbrico Genius por $87.900. Por separado cuestan $98.000. Se lo dice otra profe. Escríbame «docente»."
+      "texto": "Profe, ¿le ha tocado empezar la clase buscando un cable? El Kit Docente trae cable HDMI de 5 metros, memoria Kodak de 64 GB y mouse inalámbrico Genius por $87.900. Por separado cuestan $98.000. Se lo dice otro profe. Escríbame «docente»."
     },
     {
       "id": "gamer",

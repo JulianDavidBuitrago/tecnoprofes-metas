@@ -86,7 +86,7 @@ function saludo(s, n) {
   if (s < hoyReal()) return [n === 5 ? "Ese día lo dimos todo" : `Ese día dimos ${n} de 5 pasos`, "Puede corregir las cifras cuando lo necesite."];
   if (!habil(s)) return ["Hoy descansamos", "Los domingos y festivos no rompen su racha. Si trabajó, puede anotarlo."];
   if (!n && dia(s).conv) return ["Ya rompimos el hielo", "Siga preguntando y escuchando. La próxima conversación será más fácil."];
-  return [["Hoy empezamos con una conversación", "Una persona, su nombre y una buena pregunta. Con eso basta para arrancar."], ["Ya dimos el primer paso", "Alguien en Manizales la conoce hoy mejor que ayer. Sigamos."], ["Llevamos dos pasos", "Cada persona bien atendida puede traer a la siguiente."], ["Pasamos la mitad del camino", "Tres pasos dados. Respire, tome un café y vamos por el cuarto."], ["Estamos a un paso", "Termine lo que empezó esta mañana."], ["¡Choque esos cinco!", "Escuchó, ayudó y cumplió. Mañana seguimos."]][n];
+  return [["Hoy empezamos con una conversación", "Una persona, su nombre y una buena pregunta. Con eso basta para arrancar."], ["Ya dimos el primer paso", "Alguien en Manizales lo conoce hoy mejor que ayer. Sigamos."], ["Llevamos dos pasos", "Cada persona bien atendida puede traer a la siguiente."], ["Pasamos la mitad del camino", "Tres pasos dados. Respire, tome un café y vamos por el cuarto."], ["Estamos a un paso", "Termine lo que empezó esta mañana."], ["¡Choque esos cinco!", "Escuchó, ayudó y cumplió. Mañana seguimos."]][n];
 }
 const campo = (c, e, d, dinero, extra = "") => `<div><label class="etiqueta" for="f-${c}">${e}</label><div class="relative">${dinero ? '<span class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-gris" aria-hidden="true">$</span>' : ""}<input class="campo ${dinero ? "pl-7!" : ""}" id="f-${c}" name="${c}" inputmode="numeric" autocomplete="off" value="${d[c] ? d[c].toLocaleString("es-CO") : ""}" placeholder="0" ${extra}></div></div>`;
 function vistaHoy() {
@@ -254,7 +254,7 @@ const ACCIONES = {
   tienda(b) { abrirTienda(b.dataset.id); }, cerrar: cerrarDialogo, datos: abrirDatos,
   quitar(b) { const t = E.extra[b.dataset.id]; if (t && confirm(`¿Quitar ${t.nombre}?`)) { cambiar(() => E.extra[b.dataset.id] = { ...t, quitada: true, m: Date.now() }); cerrarDialogo(); pintar(); } },
   guion(b) { moverGuion(Number(b.dataset.i)); }, "guion-mover"(b) { moverGuion(pasoG + Number(b.dataset.n)); },
-  practicada() { cambiar(() => E.practicas = { v: E.practicas.v + 1, m: Date.now() }, E.practicas.v + 1 >= 3 ? "Ya está lista para tocar la primera puerta" : "Bien. Una vez más y sonará a usted"); moverGuion(0); },
+  practicada() { cambiar(() => E.practicas = { v: E.practicas.v + 1, m: Date.now() }, E.practicas.v + 1 >= 3 ? "Ya está listo para tocar la primera puerta" : "Bien. Una vez más y sonará a usted"); moverGuion(0); },
   async copiar(b) { const x = D.conversacion[b.dataset.g][b.dataset.i], t = x.texto || `${x.gancho}\n\n${x.invite}`; try { await navigator.clipboard.writeText(t); avisar("Copiado. Léalo una vez y póngale su voz."); } catch { avisar("No se pudo copiar. Seleccione el texto y cópielo a mano."); } },
   async sincronizar() { await sincronizar(); if (nube.estado === "guardado") avisar("Todo quedó al día"); },
   desconectar() { if (confirm("Este equipo dejará de guardar en GitHub. Lo ya guardado se conserva. ¿Continuar?")) { desconectar(); abrirDatos(); } },

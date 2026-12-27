@@ -28,7 +28,7 @@ function normalizar(o) {
   const valor = (x, f) => ({ v: f(objeto(x).v), m: m(x) });
   const e = { version: 2, escenario: v1 ? { v: o.escenario === "prudente" ? "prudente" : "base", m: 1 } : valor(o.escenario, v => v === "prudente" ? "prudente" : "base"), porque: valor(o.porque, v => texto(v, 240)), practicas: valor(o.practicas, num), dias: {}, tiendas: {}, extra: {}, tareas: {} };
   for (const [k, x] of Object.entries(objeto(o.dias))) {
-    if (!esFecha(k) || k < D.plan.inicio || k > D.plan.fin) continue;
+    if (!esFecha(k)) continue;
     const s = objeto(x), d = {}; CAMPOS.forEach(c => d[c] = num(s[c]));
     e.dias[k] = { ...d, cerrado: !!s.cerrado, nombres: texto(s.nombres, 200), nota: texto(s.nota, 1000), m: m(s) };
   }

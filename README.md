@@ -1,6 +1,6 @@
 # TecnoProfes: paso a paso
 
-App para seguir el plan de TecnoProfes entre el 27 de diciembre de 2026 y el 30 de junio de 2027. Hecha con HTML, Tailwind y JavaScript. Funciona en GitHub Pages, en celular y computador.
+App para seguir el plan de TecnoProfes entre el 4 de enero y el 30 de junio de 2027. Hecha con HTML, Tailwind y JavaScript. Funciona en GitHub Pages, en celular y computador.
 
 ## Qué incluye
 
@@ -63,6 +63,14 @@ La app crea `registro.json` y lo actualiza unos segundos después de cada cambio
 ## Privacidad
 
 La app publicada es visible para quien tenga la dirección. Eso incluye metas, papelerías, guion y `plan.html`. Sus ventas, notas y nombres no están ahí: viven en su navegador y en el repositorio privado. No suba un `registro.json` al repositorio de la app.
+
+## Cambiar la fecha de inicio
+
+1. En `datos/plan.json`, ponga la misma fecha en `"inicio"` y en el primer `"desde"`, dentro de Enero. Use el formato `2027-01-04`.
+2. En `datos/papelerias.json`, cambie la `"fecha"` de cada ruta.
+3. Las fechas escritas en `plan.html` se cambian aparte.
+
+La fecha de inicio debe quedar dentro de enero de 2027.
 
 ## Editar metas o textos
 

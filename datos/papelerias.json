@@ -9,7 +9,7 @@
   "rutas": [
     {
       "id": "r1",
-      "fecha": "2026-12-28",
+      "fecha": "2027-01-04",
       "zona": "Chipre",
       "tiendas": [
         {
@@ -41,7 +41,7 @@
     },
     {
       "id": "r2",
-      "fecha": "2026-12-29",
+      "fecha": "2027-01-05",
       "zona": "Centro",
       "tiendas": [
         {
@@ -61,7 +61,7 @@
     },
     {
       "id": "r3",
-      "fecha": "2026-12-30",
+      "fecha": "2027-01-06",
       "zona": "Palermo",
       "tiendas": [
         {
@@ -93,7 +93,7 @@
     },
     {
       "id": "r4",
-      "fecha": "2027-01-04",
+      "fecha": "2027-01-07",
       "zona": "Avenida Santander",
       "tiendas": [
         {
@@ -125,7 +125,7 @@
     },
     {
       "id": "r5",
-      "fecha": "2027-01-05",
+      "fecha": "2027-01-08",
       "zona": "Norte",
       "tiendas": [
         {
@@ -144,7 +144,7 @@
     },
     {
       "id": "r6",
-      "fecha": "2027-01-06",
+      "fecha": "2027-01-12",
       "zona": "La Enea",
       "tiendas": [
         {
@@ -163,7 +163,7 @@
     },
     {
       "id": "r7",
-      "fecha": "2027-01-07",
+      "fecha": "2027-01-13",
       "zona": "Villamaría",
       "tiendas": [
         {

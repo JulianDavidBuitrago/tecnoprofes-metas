@@ -1,0 +1,16 @@
+/* Archivo fuente de Tailwind. Solo se usa si va a cambiar clases (vea el README). */
+@import "tailwindcss" source("..");
+@theme {
+  --font-titulo: "Space Grotesk", system-ui, sans-serif;
+  --font-texto: "Inter", system-ui, sans-serif;
+  --color-noche: #052b50;
+  --color-azul: #0b447a;
+  --color-cielo: #dcebf7;
+  --color-hielo: #f4f9fc;
+  --color-ambar: #f2a12b;
+  --color-marfil: #f3efe6;
+  --color-tinta: #10263b;
+  --color-gris: #4d6275;
+  --color-logro: #177245;
+  --color-alerta: #a93a1d;
+}

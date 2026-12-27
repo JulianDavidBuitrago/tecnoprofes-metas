@@ -1,0 +1,184 @@
+{
+  "estados": [
+    "Por visitar",
+    "Visitada",
+    "Interesada",
+    "Alianza cerrada",
+    "No por ahora"
+  ],
+  "rutas": [
+    {
+      "id": "r1",
+      "fecha": "2026-12-28",
+      "zona": "Chipre",
+      "tiendas": [
+        {
+          "id": "jarvila",
+          "nombre": "Jarvila",
+          "direccion": "Calle 9 #9-32",
+          "google": "ChIJ6-aWH-JvR44RPNknVE7uito"
+        },
+        {
+          "id": "davila",
+          "nombre": "Papelería D'Ávila",
+          "direccion": "Calle 9 #9A-14",
+          "google": "ChIJLVOxCbhvR44RjH7RjvIjKRs"
+        },
+        {
+          "id": "chiprecom",
+          "nombre": "Chiprecom",
+          "direccion": "Calle 12 #11-48",
+          "google": "ChIJ2wF4_-JvR44RmqeesqhUsRM",
+          "consejo": "Vende accesorios de celular: buena candidata para mercancía."
+        },
+        {
+          "id": "variedades13",
+          "nombre": "Papelería y Variedades",
+          "direccion": "Calle 13 #17-06",
+          "google": "ChIJQSXQw_xvR44RA7TjqHr27X4"
+        }
+      ]
+    },
+    {
+      "id": "r2",
+      "fecha": "2026-12-29",
+      "zona": "Centro",
+      "tiendas": [
+        {
+          "id": "occidente",
+          "nombre": "Papelería Nueva de Occidente",
+          "direccion": "Carrera 21 #20-42",
+          "google": "ChIJHwgbSfpvR44Rx0y8pJY6NWU"
+        },
+        {
+          "id": "molano",
+          "nombre": "Molano Londoño e Hijos",
+          "direccion": "Calle 23 #22-27",
+          "google": "ChIJnT40EfpvR44RKUl4NBNXdQU",
+          "consejo": "Empresa más grande: ofrézcale también el Plan Empresa."
+        }
+      ]
+    },
+    {
+      "id": "r3",
+      "fecha": "2026-12-30",
+      "zona": "Palermo",
+      "tiendas": [
+        {
+          "id": "palermo",
+          "nombre": "Papelería Palermo",
+          "direccion": "Carrera 27 #67-35",
+          "google": "ChIJtXnmZC9lR44Red_oWfPRiVk",
+          "consejo": "Imprime planos: su trabajo depende de los equipos."
+        },
+        {
+          "id": "varpalermo",
+          "nombre": "Variedades Palermo",
+          "direccion": "Carrera 27 #69A-12",
+          "google": "ChIJlVi9UvRvR44RhOWayaZt4nw"
+        },
+        {
+          "id": "sancancio",
+          "nombre": "Papelería Sancancio",
+          "direccion": "Calle 66A #26A-28",
+          "google": "ChIJi8ixrntlR44R1GMboIE6HgI"
+        },
+        {
+          "id": "davinci",
+          "nombre": "Papelería Davinci",
+          "direccion": "Carrera 23A #66-16",
+          "google": "ChIJnc9EtX5lR44ROjI1K4uYys4"
+        }
+      ]
+    },
+    {
+      "id": "r4",
+      "fecha": "2027-01-04",
+      "zona": "Avenida Santander",
+      "tiendas": [
+        {
+          "id": "mariel",
+          "nombre": "Miscelánea Mariel",
+          "direccion": "Calle 47 #36-27",
+          "google": "ChIJ-RIwI19lR44R-Bg4JrhPFHk"
+        },
+        {
+          "id": "lineal",
+          "nombre": "Papelería Lineal",
+          "direccion": "Avenida Santander #47-66",
+          "google": "ChIJPf1_votvR44RJz7mi8f2Hu0",
+          "consejo": "Cierra al mediodía: confirme la hora antes de ir."
+        },
+        {
+          "id": "studia",
+          "nombre": "Papelería Studia",
+          "direccion": "Avenida Santander #57-58",
+          "google": "ChIJN5Q7nORvR44Rt-nKOInD3nI"
+        },
+        {
+          "id": "rambla",
+          "nombre": "Papelería La Rambla",
+          "direccion": "Carrera 22 #62-93",
+          "google": "ChIJ1y6DcX5lR44Rul2WTwhtzLU"
+        }
+      ]
+    },
+    {
+      "id": "r5",
+      "fecha": "2027-01-05",
+      "zona": "Norte",
+      "tiendas": [
+        {
+          "id": "multicolor",
+          "nombre": "Multicolor Papelería y Estampados",
+          "direccion": "Calle 57F #10F-16",
+          "google": "ChIJcYXrBGlvR44ROSFT0vTUIDA"
+        },
+        {
+          "id": "farolito",
+          "nombre": "Papelería y Tienda El Farolito",
+          "direccion": "Villa Café, Carrera 9 #57D1-09",
+          "google": "ChIJI3SDkoNvR44RnUfyoez3u3g"
+        }
+      ]
+    },
+    {
+      "id": "r6",
+      "fecha": "2027-01-06",
+      "zona": "La Enea",
+      "tiendas": [
+        {
+          "id": "pipos",
+          "nombre": "Papelería Pipos",
+          "direccion": "La Enea (Google no publica la dirección exacta)",
+          "google": "ChIJMZH-YxFlR44Rvli0p3jS05s"
+        },
+        {
+          "id": "papiros",
+          "nombre": "Papelería Papiros-Aries",
+          "direccion": "Carrera 36A #95B-14",
+          "google": "ChIJ3enCpuRlR44RYqdlljS6oRg"
+        }
+      ]
+    },
+    {
+      "id": "r7",
+      "fecha": "2027-01-07",
+      "zona": "Villamaría",
+      "tiendas": [
+        {
+          "id": "lafuente",
+          "nombre": "Papelería La Fuente",
+          "direccion": "Carrera 8 #6-31, diagonal al colegio Gerardo Arias",
+          "google": "ChIJEzy4I0ZlR44RCbn6yHM6X38"
+        },
+        {
+          "id": "calamardo",
+          "nombre": "Miscelánea y Papelería Calamardo",
+          "direccion": "Calle 16 #5-39, casa 29",
+          "google": "ChIJF9l8feBlR44RvcHLrtvqQnM"
+        }
+      ]
+    }
+  ]
+}

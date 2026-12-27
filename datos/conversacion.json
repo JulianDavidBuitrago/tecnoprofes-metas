@@ -106,11 +106,11 @@
   "mensajes": [
     {
       "cuando": "El mismo día de la visita",
-      "texto": "Buenas tardes, [nombre]. Soy Laura, de TecnoProfes. Gracias por recibirme hoy y por contarme de [algo que le contó]. Quedamos en que paso el [día] a las [hora] para el mantenimiento sin costo de un computador. Que tenga buena tarde."
+      "texto": "Buenas tardes, [nombre]. Soy Julián, de TecnoProfes. Gracias por recibirme hoy y por contarme de [algo que le contó]. Quedamos en que paso el [día] a las [hora] para el mantenimiento sin costo de un computador. Que tenga buena tarde."
     },
     {
       "cuando": "Si no ha respondido en 3 días",
-      "texto": "Buenos días, [nombre]. Soy Laura, de TecnoProfes. Me quedé pensando en lo que me contó de [problema]. Si le sirve, el [día] paso temprano y lo revisamos. Si por ahora no es buen momento, también me puede decir con confianza."
+      "texto": "Buenos días, [nombre]. Soy Julián, de TecnoProfes. Me quedé pensando en lo que me contó de [problema]. Si le sirve, el [día] paso temprano y lo revisamos. Si por ahora no es buen momento, también me puede decir con confianza."
     },
     {
       "cuando": "Cuando llega un referido",

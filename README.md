@@ -66,7 +66,7 @@ La app publicada es visible para quien tenga la dirección. Eso incluye metas, p
 
 ## Anotar antes del inicio
 
-Puede anotar desde 60 días antes de la fecha de inicio. Esas entradas se guardan y se ven en **Hoy**, bajo «Antes del inicio», pero no suman en las metas del plan.
+Puede anotar desde 60 días antes de la fecha de inicio. Esas entradas se guardan y se ven en **Hoy**, bajo «Antes del inicio», y suman en la meta del primer mes y en el total.
 
 ## Cambiar la fecha de inicio
 
@@ -75,6 +75,10 @@ Puede anotar desde 60 días antes de la fecha de inicio. Esas entradas se guarda
 3. Las fechas escritas en `plan.html` se cambian aparte.
 
 La fecha de inicio debe quedar dentro de enero de 2027.
+
+## Al cambiar archivos de css/ o js/
+
+Suba el número `?v=4` en `index.html` a `?v=5`, y así cada vez. Con eso los navegadores cargan todos los archivos nuevos a la vez.
 
 ## Editar metas o textos
 

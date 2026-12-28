@@ -16,7 +16,7 @@ const rango = (a, b) => { const r = []; for (let d = a; d <= b; d = sumar(d, 1))
 const hoyReal = () => iso(new Date());
 
 /* ---------- Lectura y cálculo ---------- */
-const DIA0 = () => ({ ...Object.fromEntries(CAMPOS.map(c => [c, 0])), cerrado: false, nombres: "", nota: "", m: 0 });
+const DIA0 = () => ({ ...Object.fromEntries(CAMPOS.map(c => [c, 0])), cerrado: false, nombres: "", nota: "", m: 0, mov: [] });
 const dia = s => E.dias[s] || DIA0();
 const EST = () => D.papelerias.estados;
 const tienda = id => E.tiendas[id] || { estado: EST()[0], contacto: "", volver: "", referidos: 0, nota: "", visita: "", m: 0 };
@@ -70,7 +70,7 @@ function cambiar(fn, dicho) {
   const nuevo = hitos().find(h => h.ok && !antes.has(h.n)); if (nuevo) { dicho = `Lo logró: ${nuevo.n.toLowerCase()}`; navigator.vibrate?.(30); }
   if (dicho) avisar(dicho);
 }
-const tocarDia = (s, x) => E.dias[s] = { ...dia(s), ...x, m: Date.now() };
+const tocarDia = (s, x) => E.dias[s] = totalizar({ ...dia(s), ...x, m: Date.now() });
 const tocarTienda = (id, x) => E.tiendas[id] = { ...tienda(id), ...x, m: Date.now() };
 
 /* ---------- Piezas ---------- */
@@ -88,7 +88,31 @@ function saludo(s, n) {
   if (!n && dia(s).conv) return ["Ya rompimos el hielo", "Siga preguntando y escuchando. La próxima conversación será más fácil."];
   return [["Hoy empezamos con una conversación", "Una persona, su nombre y una buena pregunta. Con eso basta para arrancar."], ["Ya dimos el primer paso", "Alguien en Manizales lo conoce hoy mejor que ayer. Sigamos."], ["Llevamos dos pasos", "Cada persona bien atendida puede traer a la siguiente."], ["Pasamos la mitad del camino", "Tres pasos dados. Respire, tome un café y vamos por el cuarto."], ["Estamos a un paso", "Termine lo que empezó esta mañana."], ["¡Choque esos cinco!", "Escuchó, ayudó y cumplió. Mañana seguimos."]][n];
 }
-const campo = (c, e, d, dinero, extra = "") => `<div><label class="etiqueta" for="f-${c}">${e}</label><div class="relative">${dinero ? '<span class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-gris" aria-hidden="true">$</span>' : ""}<input class="campo ${dinero ? "pl-7!" : ""}" id="f-${c}" name="${c}" inputmode="numeric" autocomplete="off" value="${d[c] ? d[c].toLocaleString("es-CO") : ""}" placeholder="0" ${extra}></div></div>`;
+/* Tarjetas del día. Cada una guarda todas las entradas que haga falta. */
+const TARJETAS = [
+  { t: "venta", i: "caja", n: "Vendí productos", b: "Agregar venta", uno: "venta", varios: "ventas", ok: "Venta agregada", falta: "Escriba cuánto le pagaron.", c: [["d", "¿Qué vendió?", "Mouse, kit, cable"], ["v", "¿Cuánto le pagaron?"], ["c", "¿Cuánto le costó?"]] },
+  { t: "servicio", i: "llave", n: "Hice servicio técnico", b: "Agregar servicio", uno: "servicio", varios: "servicios", ok: "Servicio agregado", c: [["d", "¿Qué hizo y para quién?", "Mantenimiento para Marta"], ["v", "¿Cuánto cobró?"]] },
+  { t: "plan", i: "maletin", n: "Me pagaron un Plan Empresa", b: "Agregar plan", uno: "plan", varios: "planes", ok: "Plan agregado", falta: "Escriba cuánto le pagaron.", c: [["d", "¿Qué empresa?", "Nombre de la empresa"], ["v", "¿Cuánto le pagaron?"]] },
+  { t: "gasto", i: "recibo", n: "Tuve gastos", b: "Agregar gasto", uno: "gasto", varios: "gastos", ok: "Gasto agregado", falta: "Escriba cuánto gastó.", c: [["d", "¿En qué gastó?", "Transporte, publicidad"], ["v", "¿Cuánto gastó?"]] },
+  { t: "persona", i: "persona", n: "Las personas de hoy", b: "Agregar persona", uno: "persona", varios: "personas", ok: "Persona agregada", c: [["d", "¿Cómo se llama?", "Carlos"], ["nota", "¿Qué le importa?"]] },
+  { t: "resena", i: "estrella", n: "Me dejaron una reseña", b: "Agregar reseña", uno: "reseña", varios: "reseñas", ok: "Reseña agregada", c: [["d", "¿Quién la escribió en Google?", "Opcional"]] }
+];
+let borrador = {};          // lo escrito en cada tarjeta que aún no se agrega
+const dinero = c => c === "v" || c === "c";
+function entrada(T, x) {
+  const nombre = x.d || (x.id.startsWith("a-") && x.n ? cuantos(x.n, T.uno, T.varios) : T.uno.charAt(0).toUpperCase() + T.uno.slice(1));
+  const sub = [T.t === "venta" && x.c ? `Le costó ${pesos(x.c)}` : "", x.nota].filter(Boolean).join(". ");
+  return `<li class="entrada"><div class="min-w-0 flex-1"><p class="font-semibold">${esc(nombre)}</p>${sub ? `<p class="text-sm text-gris">${esc(sub)}</p>` : ""}</div>${TIPOS[T.t][1] ? `<strong>${pesos(x.v)}</strong>` : ""}
+    <div class="entrada-botones"><button type="button" data-a="mov-editar" data-t="${T.t}" data-id="${esc(x.id)}" aria-label="Corregir: ${esc(nombre)}">Corregir</button><button type="button" data-a="mov-quitar" data-t="${T.t}" data-id="${esc(x.id)}" aria-label="Quitar: ${esc(nombre)}">Quitar</button></div></li>`;
+}
+function tarjetaDia(T, d) {
+  const l = vigentes(d).filter(x => x.t === T.t), b = borrador[T.t] || {}, v = TIPOS[T.t][1], k = l.reduce((a, x) => a + (x.id.startsWith("a-") && TIPOS[T.t][0] ? x.n : 1), 0);
+  const campos = T.c.map(([c, e, ej]) => `<div class="${dinero(c) && T.t === "venta" ? "" : "ancho"}"><label class="etiqueta" for="f-${T.t}-${c}">${e}</label><div class="relative">${dinero(c) ? '<span class="pointer-events-none absolute top-1/2 left-3 -translate-y-1/2 text-gris" aria-hidden="true">$</span>' : ""}<input class="campo ${dinero(c) ? "pl-7!" : ""}" id="f-${T.t}-${c}" name="${c}" autocomplete="off" value="${esc(b[c])}" ${dinero(c) ? 'inputmode="numeric" placeholder="0"' : `maxlength="${c === "nota" ? 1000 : 200}" placeholder="${ej || ""}"`}></div></div>`).join("");
+  return `<form class="panel flex flex-col p-5" data-tarjeta="${T.t}" novalidate aria-label="${T.n}"><h3 class="flex items-center gap-3 text-xl font-semibold"><span class="text-azul">${icono(T.i)}</span>${T.n}</h3>
+    ${l.length ? `<p class="mt-2 text-gris">${cuantos(k, T.uno, T.varios)}${v ? `, <strong>${pesos(d[v])}</strong>` : ""}</p><ul class="entradas">${l.map(x => entrada(T, x)).join("")}</ul>` : ""}
+    <div class="mt-4 grid grid-cols-2 gap-3">${campos}</div><p class="error mt-2 font-semibold text-alerta" role="alert"></p>
+    <div class="tarjeta-pie"><button class="boton ${b.id ? "boton-azul" : "boton-linea"} flex-1" ${S > hoyReal() ? "disabled" : ""}>${b.id ? "Guardar cambio" : T.b}</button>${b.id ? `<button type="button" class="boton boton-linea" data-a="mov-cancelar" data-t="${T.t}">Cancelar</button>` : ""}</div></form>`;
+}
 function vistaHoy() {
   const ps = pasosDia(S), n = completos(S), [t, sub] = saludo(S, n), m = mesDe(S), g = metaDe(m), tot = totales(m.desde, m.hasta), r = ritmo(m), k = racha(), d = dia(S), act = ps.findIndex(x => x.v < x.m), falta = Math.max(0, g.ingresos - tot.ingresos), ult = S >= hoyReal() || S >= D.plan.fin;
   const pub = D.conversacion.publicaciones, idea = pub[Math.round((fecha(S) - fecha(D.plan.inicio)) / 864e5) % pub.length];
@@ -103,14 +127,11 @@ function vistaHoy() {
     </div></div></div>
   <div class="bg-cielo"><form id="porque" class="marco flex flex-col gap-3 py-8 md:flex-row md:items-center md:gap-8">${E.porque.v && !editaPorque ? `<p class="titulo flex-1 text-2xl font-semibold md:text-3xl">«${esc(E.porque.v)}»</p><button type="button" class="self-start font-semibold text-azul underline underline-offset-4 md:self-auto" data-a="porque">Cambiar mi porqué</button>` : `<label class="titulo text-2xl font-semibold md:w-2/5" for="pq">¿Por quién o por qué hace todo esto?</label><input class="campo flex-1" id="pq" maxlength="240" value="${esc(E.porque.v)}" placeholder="Escríbalo en una frase. Lo verá cada día."><button class="boton boton-azul">Guardar mi porqué</button>`}</form></div>
   <div class="marco grid gap-12 pt-12 lg:grid-cols-[minmax(0,7fr)_minmax(0,5fr)] lg:gap-16">
-    <form id="cierre" class="scroll-mt-6" novalidate><h2 class="text-3xl font-bold md:text-4xl">¿Cómo nos fue hoy?</h2><p class="mt-2 text-lg text-gris">Llene solo lo que pasó. Un día en cero, anotado con honestidad, también cuenta.</p>
-      <div class="mt-6 grid gap-4 sm:grid-cols-2">
-        ${[["caja", "Vendí productos", campo("ventas", "¿Cuántas ventas?", d) + campo("vprod", "¿Cuánto le pagaron?", d, 1) + campo("costo", "¿Cuánto le costó esa mercancía?", d, 1)], ["llave", "Hice servicio técnico", campo("nserv", "¿Cuántos servicios?", d) + campo("vserv", "¿Cuánto cobró?", d, 1)], ["maletin", "Me pagaron un Plan Empresa", campo("nplan", "¿Cuántos planes?", d) + campo("vplan", "¿Cuánto le pagaron?", d, 1)], ["recibo", "Tuve gastos", campo("gastos", "¿Cuánto gastó?", d, 1) + campo("resenas", "Reseñas nuevas en Google", d)]].map(([i, tt, c]) => `<fieldset class="panel p-5"><legend class="sr-only">${tt}</legend><p class="titulo flex items-center gap-3 text-xl font-semibold" aria-hidden="true"><span class="text-azul">${icono(i)}</span>${tt}</p><div class="mt-4 space-y-3">${c}</div></fieldset>`).join("")}</div>
-      <div class="panel mt-4 p-5"><p class="titulo flex items-center gap-3 text-xl font-semibold"><span class="text-azul">${icono("persona")}</span>Las personas de hoy</p><div class="mt-4 grid gap-3 sm:grid-cols-2"><div><label class="etiqueta" for="f-nombres">¿Qué nombres aprendió?</label><input class="campo" id="f-nombres" name="nombres" maxlength="200" value="${esc(d.nombres)}" placeholder="Carlos, Marta"></div><div><label class="etiqueta" for="f-nota">¿Qué les importa a ellos?</label><textarea class="campo" id="f-nota" name="nota" maxlength="1000">${esc(d.nota)}</textarea></div></div></div>
-      <p id="saldo" class="mt-5 text-xl"></p><p id="error-cierre" class="mt-2 font-semibold text-alerta" role="alert"></p><button class="boton boton-ambar mt-3 w-full text-lg sm:w-auto" type="submit" ${S > hoyReal() ? "disabled" : ""}>${d.cerrado ? "Guardar cambios" : "Cerrar el día"}</button></form>
+    <section id="cierre" class="scroll-mt-6"><h2 class="text-3xl font-bold md:text-4xl">¿Cómo nos fue hoy?</h2><p class="mt-2 text-lg text-gris">Anote cada cosa apenas ocurra, todas las veces que necesite. Se guarda al agregarla. Al final, cierre el día.</p>
+      <div class="mt-6 grid gap-4 sm:grid-cols-2">${TARJETAS.map(T => tarjetaDia(T, d)).join("")}</div>
+      ${saldo(d)}${d.cerrado ? '<p class="mt-5 text-lg font-semibold text-logro">Día cerrado. Si le faltó algo, agréguelo en su tarjeta.</p>' : `<button class="boton boton-ambar mt-5 w-full text-lg sm:w-auto" data-a="cerrar-dia" ${S > hoyReal() ? "disabled" : ""}>Cerrar el día</button>`}</section>
     <aside class="space-y-12"><section><h2 class="text-3xl font-bold">${falta ? `A ${m.nombre.toLowerCase()} le faltan ${pesos(falta)}` : `${m.nombre}: meta cumplida`}</h2><p class="mt-2 mb-5 text-gris">Vamos en ${pesos(tot.ingresos)} de ${pesos(g.ingresos)}</p>${barra(tot.ingresos, g.ingresos, r, "Ingresos del mes")}${r > 0 && r < 1 ? `<p class="mt-3 text-sm text-gris">La marca naranja es el ritmo de hoy: ${pesos(g.ingresos * r)}.</p>` : ""}</section>
       <section>${calendario()}<p class="mt-5 text-lg"><strong class="titulo text-3xl">${cuantos(k, "día", "días")}</strong> ${k === 1 ? "seguido" : "seguidos"} de cumplirse la palabra</p></section>${proxima()}</aside></div>`;
-  saldo();
 }
 let editaPorque = false;
 function calendario() {
@@ -122,11 +143,21 @@ function proxima() {
   const e = EST(), r = D.papelerias.rutas.find(r => r.tiendas.some(t => tienda(t.id).estado === e[0])), h = limitar(hoyReal()), v = tiendas().filter(t => { const x = tienda(t.id); return x.volver && x.volver <= h && x.estado !== e[3] && x.estado !== e[4]; });
   return `${v.length ? `<section><h2 class="text-2xl font-bold">Prometió volver</h2><ul class="mt-3 space-y-2">${v.map(t => `<li><button class="text-left font-semibold text-azul underline underline-offset-4" data-a="tienda" data-id="${esc(t.id)}">${esc(t.nombre)}${tienda(t.id).contacto ? `, con ${esc(tienda(t.id).contacto)}` : ""}</button></li>`).join("")}</ul></section>` : ""}${r ? `<section class="rounded-3xl bg-cielo p-6"><h2 class="text-2xl font-bold">Próximas puertas: ${r.zona}</h2><div class="mt-4 grid grid-cols-2 gap-4">${r.tiendas.filter(t => tienda(t.id).estado === e[0]).map(t => `<button class="local text-left" data-a="tienda" data-id="${t.id}">${localSVG(0)}<span class="mt-1 block text-sm leading-tight font-semibold">${t.nombre}</span></button>`).join("")}</div></section>` : ""}`;
 }
-const leerCierre = f => { const v = {}, malo = []; for (const [k, x] of new FormData(f)) { if (k === "nota" || k === "nombres") continue; const t = String(x).trim().replace(/[$\s.,]/g, ""); if (t && !/^\d{1,12}$/.test(t)) malo.push(k); v[k] = num(t); } return [v, malo]; };
-function saldo() {
-  const f = $("#cierre"); if (!f) return; const [v, malo] = leerCierre(f), i = v.vprod + v.vserv + v.vplan, q = i - v.costo - v.gastos;
-  $("#saldo").innerHTML = malo.length || !(i || v.costo || v.gastos) ? "" : `Entraron ${pesos(i)} y ${q >= 0 ? "le quedan" : "el día deja un saldo de"} <strong class="titulo text-2xl ${q < 0 ? "text-alerta" : "text-logro"}">${pesos(q)}</strong>`;
+function saldo(d) {
+  const i = d.vprod + d.vserv + d.vplan, q = i - d.costo - d.gastos;
+  return i || d.costo || d.gastos ? `<p id="saldo" class="mt-5 text-xl">Entraron ${pesos(i)} y ${q >= 0 ? "le quedan" : "el día deja un saldo de"} <strong class="titulo text-2xl ${q < 0 ? "text-alerta" : "text-logro"}">${pesos(q)}</strong></p>` : "";
 }
+/* Convierte lo escrito en una tarjeta en una entrada, o dice qué falta. */
+function leerBorrador(T) {
+  const b = borrador[T.t] || {}, x = { d: (b.d || "").trim(), nota: (b.nota || "").trim() };
+  for (const [c] of T.c) if (dinero(c)) { const t = String(b[c] || "").replace(/[$\s.,]/g, ""); if (t && !/^\d{1,12}$/.test(t)) return { error: "Use solo números en el dinero.", campo: c }; x[c] = num(t); }
+  if (T.falta && !x.v) return { error: T.falta, campo: "v" };
+  if (!x.d && !x.v && !x.nota && T.t !== "resena") return { error: "Escriba al menos un dato.", campo: "d" };
+  const antes = dia(S).mov.find(e => e.id === b.id);
+  return { mov: crearMov({ n: 1, ...antes, ...x, t: T.t, id: b.id || `m${Date.now().toString(36)}${Math.random().toString(36).slice(2, 7)}`, x: false, m: Date.now() }) };
+}
+const ponerMov = (l, x) => l.some(e => e.id === x.id) ? l.map(e => e.id === x.id ? x : e) : [...l, x];
+function errorTarjeta(t, r) { const f = $(`[data-tarjeta="${t}"]`); $(".error", f).textContent = r.error; f.elements[r.campo].focus(); }
 
 /* ---------- Camino ---------- */
 let mesSel;
@@ -228,10 +259,9 @@ let actual = "hoy", tAviso, volverA;
 function avisar(t) { const a = $("#aviso"); if ($("#dialogo").open) $("#dialogo").append(a); else document.body.append(a); a.textContent = t; a.classList.add("visible"); clearTimeout(tAviso); tAviso = setTimeout(() => a.classList.remove("visible"), 3500); }
 function pintar() { VISTAS[actual](); $$("[data-vista]").forEach(v => v.hidden = v.dataset.vista !== actual); $$("[data-nav]").forEach(a => a.dataset.nav === actual ? a.setAttribute("aria-current", "page") : a.removeAttribute("aria-current")); }
 function ruta() { const h = location.hash.slice(1); if (h === "contenido") return; cerrarDialogo(); actual = VISTAS[h] ? h : "hoy"; pintar(); scrollTo(0, 0); }
-/* Repinta sin perder el foco ni lo que ya escribió en el cierre. */
+/* Repinta sin perder el foco. Lo escrito en las tarjetas vive en «borrador». */
 function repintar(sel) {
-  const f = $("#cierre"), b = f && !f.closest("[hidden]") && f.dataset.tocado ? Object.fromEntries(new FormData(f)) : null; pintar();
-  if (b && $("#cierre")) { const q = $("#cierre"); q.dataset.tocado = 1; for (const [k, v] of Object.entries(b)) q.elements[k].value = v; saldo(); }
+  pintar();
   const el = sel && $(sel); if (el) (el.disabled ? el.parentElement.querySelector("button:not(:disabled)") : el)?.focus({ preventScroll: true });
 }
 function dialogo(html) { const d = $("#dialogo"); if (!d.open) volverA = document.activeElement?.dataset?.id; $("#d-cuerpo").innerHTML = html; if (!d.open) d.showModal(); d.scrollTop = 0; }
@@ -241,14 +271,27 @@ function animarDedos(p) { $$("#mano .dedo-lleno").forEach((r, i) => { const f = 
 function celebrar(antes) { if (completos(S) === 5 && antes < 5) $("#mano")?.classList.add("celebra"); }
 function descargar(n, t, tipo) { const u = URL.createObjectURL(new Blob([t], { type: tipo })), a = Object.assign(document.createElement("a"), { href: u, download: n }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 1000); }
 const celda = v => { let t = String(v ?? ""); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return `"${t.replace(/"/g, '""')}"`; };
-function irDia(s) { const h = hoyReal(); S = limitar(s); if (S > h && h >= D.plan.inicio) S = h; calMes = mesDe(S).id; delete $("#cierre")?.dataset.tocado; pintar(); }
+function irDia(s) { const h = hoyReal(); S = limitar(s); if (S > h && h >= D.plan.inicio) S = h; calMes = mesDe(S).id; borrador = {}; pintar(); }
 function moverGuion(i) { pasoG = i; pintar(); $("#ensayo").scrollIntoView({ block: "start" }); $("#paso-g").focus({ preventScroll: true }); }
 
 const ACCIONES = {
   paso(b) { const antes = completos(S), f = fotoDedos(), c = b.dataset.c, n = Number(b.dataset.n); cambiar(() => tocarDia(S, { [c]: Math.max(0, dia(S)[c] + n) })); repintar(`[data-c="${c}"][data-n="${n}"]`); animarDedos(f); celebrar(antes); },
   dia(b) { irDia(sumar(S, Number(b.dataset.n))); }, hoy() { irDia(hoyReal()); }, "ver-dia"(b) { irDia(b.dataset.s); scrollTo(0, 0); },
   cal(b) { const m = D.plan.meses, i = m.findIndex(x => x.id === calMes) + Number(b.dataset.n); if (m[i]) { calMes = m[i].id; repintar(`[data-a="cal"][data-n="${b.dataset.n}"]`); } },
-  "ir-cierre"() { $("#cierre").scrollIntoView(); $("#f-ventas").focus({ preventScroll: true }); },
+  "ir-cierre"() { $("#cierre").scrollIntoView(); $("#f-venta-d").focus({ preventScroll: true }); },
+  "mov-editar"(b) { const x = dia(S).mov.find(e => e.id === b.dataset.id); if (!x) return; const p = n => n ? n.toLocaleString("es-CO") : ""; borrador[x.t] = { id: x.id, d: x.d, nota: x.nota, v: p(x.v), c: p(x.c) }; repintar(); $(`#f-${x.t}-d`).focus(); },
+  "mov-cancelar"(b) { delete borrador[b.dataset.t]; repintar(`#f-${b.dataset.t}-d`); },
+  "mov-quitar"(b) {
+    const { id, t } = b.dataset; if (!confirm("¿Quitar esta entrada?")) return; if (borrador[t]?.id === id) delete borrador[t];
+    cambiar(() => tocarDia(S, { mov: dia(S).mov.map(e => e.id === id ? crearMov({ id, t, x: true, m: Date.now() }) : e) }), "Entrada quitada"); repintar(`#f-${t}-d`);
+  },
+  "cerrar-dia"() {
+    /* Lo que quedó escrito sin agregar también entra al cierre. */
+    let mov = dia(S).mov;
+    for (const T of TARJETAS) { const b = borrador[T.t]; if (!b || !T.c.some(([c]) => (b[c] || "").trim())) continue; const r = leerBorrador(T); if (r.error) return errorTarjeta(T.t, r); mov = ponerMov(mov, r.mov); }
+    const antes = completos(S), fd = fotoDedos(); borrador = {}; cambiar(() => tocarDia(S, { mov, cerrado: true }), "Día guardado. Cumplió su palabra.");
+    pintar(); animarDedos(fd); scrollTo(0, 0); celebrar(antes);
+  },
   porque() { editaPorque = true; repintar("#pq"); },
   mes(b) { mesSel = b.dataset.id; pintar(); $(`#v-camino [data-id="${mesSel}"]`).focus({ preventScroll: true }); },
   tienda(b) { abrirTienda(b.dataset.id); }, cerrar: cerrarDialogo, datos: abrirDatos,
@@ -264,13 +307,12 @@ const ACCIONES = {
 };
 function escuchar() {
   document.addEventListener("click", e => { if (e.target === $("#dialogo")) return cerrarDialogo(); const b = e.target.closest("[data-a]"); if (b && !b.disabled) ACCIONES[b.dataset.a]?.(b); });
-  document.addEventListener("input", e => { const f = e.target.closest("#cierre"); if (f) { f.dataset.tocado = 1; saldo(); } });
+  document.addEventListener("input", e => { const f = e.target.closest("[data-tarjeta]"); if (f) { const t = f.dataset.tarjeta; borrador[t] = { ...borrador[t], [e.target.name]: e.target.value }; $(".error", f).textContent = ""; } });
   document.addEventListener("submit", async e => {
     e.preventDefault(); const f = e.target;
-    if (f.id === "cierre") {
-      const [v, malo] = leerCierre(f); if (malo.length) { $("#error-cierre").textContent = "Use solo números en las cantidades y el dinero."; f.elements[malo[0]].focus(); return; }
-      const antes = completos(S), fd = fotoDedos(); cambiar(() => tocarDia(S, { ...v, nombres: f.elements.nombres.value.trim(), nota: f.elements.nota.value.trim(), cerrado: true }), "Día guardado. Cumplió su palabra.");
-      delete f.dataset.tocado; pintar(); animarDedos(fd); scrollTo(0, 0); celebrar(antes);
+    if (f.dataset.tarjeta) {
+      const T = TARJETAS.find(x => x.t === f.dataset.tarjeta), r = leerBorrador(T), corrige = borrador[T.t]?.id; if (r.error) return errorTarjeta(T.t, r);
+      delete borrador[T.t]; cambiar(() => tocarDia(S, { mov: ponerMov(dia(S).mov, r.mov) }), corrige ? "Cambio guardado" : T.ok); repintar(`#f-${T.t}-d`);
     } else if (f.id === "porque") { const t = $("#pq").value.trim(); editaPorque = false; cambiar(() => E.porque = { v: t, m: Date.now() }, t ? "Guardado. Vuelva a leerlo en los días difíciles." : ""); repintar(); }
     else if (f.id === "nueva") { const n = f.elements.n.value.trim(), d = f.elements.d.value.trim(); if (n && d) { cambiar(() => E.extra["x" + Date.now()] = { nombre: n, direccion: d, quitada: false, m: Date.now() }, `${n} ya está en su ruta`); pintar(); } }
     else if (f.id === "conectar") {

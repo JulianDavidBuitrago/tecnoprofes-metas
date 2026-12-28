@@ -11,6 +11,24 @@ const texto = (v, n) => String(v ?? "").slice(0, n);
 const esFecha = s => /^\d{4}-\d{2}-\d{2}$/.test(s);
 const reloj = v => { const n = Number(v); return Number.isFinite(n) && n > 0 ? n : 1; };
 
+/* Cada día guarda una lista de entradas (mov). Los totales salen siempre de esa lista. */
+const TIPOS = { venta: ["ventas", "vprod", "costo"], servicio: ["nserv", "vserv"], plan: ["nplan", "vplan"], gasto: [null, "gastos"], resena: ["resenas"], persona: [] };
+const crearMov = x => ({ id: x.id, t: x.t, d: texto(x.d, 200), v: num(x.v), c: num(x.c), n: num(x.n), nota: texto(x.nota, 1000), x: !!x.x, m: reloj(x.m) });
+const vigentes = d => d.mov.filter(x => !x.x);
+function totalizar(d) {
+  const r = { ...d }, l = vigentes(d), une = (c, s) => l.filter(x => x.t === "persona").map(x => x[c]).filter(Boolean).join(s);
+  Object.values(TIPOS).flat().forEach(c => { if (c) r[c] = 0; });
+  for (const x of l) { const [n, v, c] = TIPOS[x.t]; if (n) r[n] += x.n; if (v) r[v] += x.v; if (c) r[c] += x.c; }
+  r.nombres = une("d", ", "); r.nota = une("nota", "\n"); return r;
+}
+/* Los días guardados con la versión anterior solo tienen totales: cada total pasa a ser una entrada. */
+const viejos = new WeakSet();
+function movDeTotales(s, m) {
+  const l = Object.entries(TIPOS).map(([t, [n, v, c]]) => crearMov({ id: `a-${t}`, t, n: n ? s[n] : 1, v: v ? s[v] : 0, c: c ? s[c] : 0, d: t === "persona" ? s.nombres : "", nota: t === "persona" ? s.nota : "", m }));
+  return l.filter(x => x.v || x.c || x.d || x.nota || (x.n && TIPOS[x.t][0]));
+}
+function leerMov(a) { const l = new Map(); for (const x of a) { const s = objeto(x); if (/^[\w-]{1,40}$/.test(s.id) && Object.hasOwn(TIPOS, s.t)) l.set(s.id, crearMov(s)); } return [...l.values()]; }
+
 async function cargarPlan() {
   const n = ["plan", "papelerias", "conversacion"];
   try {
@@ -30,7 +48,9 @@ function normalizar(o) {
   for (const [k, x] of Object.entries(objeto(o.dias))) {
     if (!esFecha(k)) continue;
     const s = objeto(x), d = {}; CAMPOS.forEach(c => d[c] = num(s[c]));
-    e.dias[k] = { ...d, cerrado: !!s.cerrado, nombres: texto(s.nombres, 200), nota: texto(s.nota, 1000), m: m(s) };
+    const propio = Array.isArray(s.mov);
+    e.dias[k] = totalizar({ ...d, cerrado: !!s.cerrado, nombres: "", nota: "", m: m(s), mov: propio ? leerMov(s.mov) : movDeTotales(s, m(s)) });
+    if (!propio) viejos.add(e.dias[k]);
   }
   const est = D.papelerias.estados;
   for (const [k, x] of Object.entries(objeto(o.tiendas))) {
@@ -42,11 +62,20 @@ function normalizar(o) {
   for (const [k, x] of Object.entries(objeto(o.tareas))) if (/^\d+-\d+$/.test(k)) e.tareas[k] = { v: x === true || !!objeto(x).v, m: m(x) };
   return e;
 }
+const nuevo = (x, y) => !x ? y : !y ? x : y.m > x.m ? y : x;
+/* Un mismo día en dos equipos conserva las entradas de ambos. */
+function fusionarDia(x, y) {
+  if (!x || !y || x === y) return x || y;
+  const vx = viejos.has(x), vy = viejos.has(y);
+  if (vx || vy) return vx !== vy && x.m === y.m ? (vx ? y : x) : nuevo(x, y);
+  const l = new Map(x.mov.map(e => [e.id, e])); y.mov.forEach(e => l.set(e.id, nuevo(l.get(e.id), e)));
+  return totalizar({ ...nuevo(x, y), mov: [...l.values()].sort((p, q) => p.id < q.id ? -1 : 1) });
+}
 /* Une dos avances: de cada dato gana el cambio más reciente. */
 function fusionar(a, b) {
-  const r = { version: 2 }, nuevo = (x, y) => !x ? y : !y ? x : y.m > x.m ? y : x;
+  const r = { version: 2 };
   ["escenario", "porque", "practicas"].forEach(k => r[k] = nuevo(a[k], b[k]));
-  ["dias", "tiendas", "extra", "tareas"].forEach(g => { r[g] = {}; [...new Set([...Object.keys(a[g]), ...Object.keys(b[g])])].sort().forEach(k => r[g][k] = nuevo(a[g][k], b[g][k])); });
+  ["dias", "tiendas", "extra", "tareas"].forEach(g => { r[g] = {}; [...new Set([...Object.keys(a[g]), ...Object.keys(b[g])])].sort().forEach(k => r[g][k] = (g === "dias" ? fusionarDia : nuevo)(a[g][k], b[g][k])); });
   return r;
 }
 const serie = e => JSON.stringify(fusionar(e, e));

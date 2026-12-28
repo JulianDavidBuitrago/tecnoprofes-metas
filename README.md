@@ -4,7 +4,7 @@ App para seguir el plan de TecnoProfes entre el 4 de enero y el 30 de junio de 2
 
 ## Qué incluye
 
-- **Hoy:** cinco pasos diarios que llenan la mano de TecnoProfes, y el cierre del día.
+- **Hoy:** cinco pasos diarios que llenan la mano de TecnoProfes, tarjetas para anotar varias ventas, servicios, planes, gastos, personas y reseñas, y el cierre del día.
 - **Camino:** seis meses como un cable aéreo, avance de metas, logros y la semana contada en voz alta.
 - **Vecinos:** 20 papelerías con dirección, enlace a Google Maps, estado y notas.
 - **Conversar:** ensayo guiado, objeciones y mensajes de WhatsApp.
@@ -51,7 +51,7 @@ Desde el primer uso, la app guarda su avance en formato JSON dentro del navegado
 5. En la app pulse **En este equipo**, arriba a la derecha. Escriba su usuario, el repositorio y la llave, y pulse **Conectar y guardar**.
 6. Repita el paso 5 en su otro equipo, con la misma llave.
 
-La app crea `registro.json` y lo actualiza unos segundos después de cada cambio. Sin internet guarda en el equipo y envía los cambios al volver la conexión. Si cambia el mismo día o la misma papelería en dos equipos, queda el cambio más reciente.
+La app crea `registro.json` y lo actualiza unos segundos después de cada cambio. Sin internet guarda en el equipo y envía los cambios al volver la conexión. Si anota entradas del mismo día en dos equipos, se conservan todas. Si cambia el mismo dato o la misma papelería, queda el cambio más reciente.
 
 ### Cuide la llave
 

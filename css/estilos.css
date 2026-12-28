@@ -44,6 +44,15 @@ button:disabled { cursor: not-allowed; opacity: .4; }
 textarea.campo { min-height: 84px; }
 .etiqueta { display: block; font-weight: 600; font-size: .9rem; margin-bottom: .35rem; }
 
+/* Entradas de cada tarjeta del día */
+.entradas { margin-top: .5rem; border-top: 1.5px solid #dcebf7; }
+.entrada { display: flex; flex-wrap: wrap; align-items: baseline; gap: 0 .75rem; padding: .6rem 0 0; border-bottom: 1.5px solid #dcebf7; overflow-wrap: anywhere; }
+.entrada-botones { flex-basis: 100%; display: flex; gap: 1.25rem; }
+.entrada-botones button { min-height: 44px; font-size: .9rem; font-weight: 600; color: #0b447a; text-decoration: underline; text-underline-offset: 4px; }
+[data-tarjeta] > .grid { align-items: end; }
+.ancho { grid-column: 1 / -1; }
+.tarjeta-pie { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: auto; padding-top: .75rem; }
+
 /* Barras de avance: la marca vertical es donde debería ir hoy */
 .barra { position: relative; height: 14px; border-radius: 7px; background: #dcebf7; }
 .barra > i { position: absolute; inset: 0 auto 0 0; border-radius: 7px; background: #0b447a; transition: width .5s; }

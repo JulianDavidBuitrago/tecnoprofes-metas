@@ -11,6 +11,8 @@ const fecha = s => { const [a, m, d] = s.split("-").map(Number); return new Date
 const sumar = (s, n) => { const d = fecha(s); d.setDate(d.getDate() + n); return iso(d); };
 const largo = s => fecha(s).toLocaleDateString("es-CO", { weekday: "long", day: "numeric", month: "long" });
 const limitar = s => s < D.plan.inicio ? D.plan.inicio : s > D.plan.fin ? D.plan.fin : s;
+/* Se puede anotar desde 60 días antes del inicio hasta hoy. Las metas solo suman las fechas del plan. */
+const anotable = s => { const h = hoyReal(), a = sumar(D.plan.inicio, -60); return s > h ? h : s < a ? a : s; };
 const habil = s => fecha(s).getDay() !== 0 && !D.plan.festivos.includes(s);
 const rango = (a, b) => { const r = []; for (let d = a; d <= b; d = sumar(d, 1)) r.push(d); return r; };
 const hoyReal = () => iso(new Date());
@@ -22,7 +24,7 @@ const EST = () => D.papelerias.estados;
 const tienda = id => E.tiendas[id] || { estado: EST()[0], contacto: "", volver: "", referidos: 0, nota: "", visita: "", m: 0 };
 const extras = () => Object.entries(E.extra).filter(([, x]) => !x.quitada).map(([id, x]) => ({ id, ...x, propia: true }));
 const tiendas = () => [...D.papelerias.rutas.flatMap(r => r.tiendas.map(t => ({ ...t, zona: r.zona }))), ...extras()];
-const mesDe = s => D.plan.meses.find(m => s >= m.desde && s <= m.hasta) || D.plan.meses[0];
+const mesDe = s => D.plan.meses.find(m => s >= m.desde && s <= m.hasta) || (s > D.plan.fin ? D.plan.meses.at(-1) : D.plan.meses[0]);
 const metaDe = m => m[E.escenario.v];
 const alianzas = () => tiendas().filter(t => tienda(t.id).estado === EST()[3]).length;
 function totales(a, b) {
@@ -33,6 +35,7 @@ function totales(a, b) {
 const total = () => totales(D.plan.inicio, D.plan.fin);
 /* Reparte lo que falta del mes entre los días hábiles que quedan. */
 function metaConv(s) {
+  s = limitar(s);
   const m = mesDe(s), antes = s > m.desde ? totales(m.desde, sumar(s, -1)).conv : 0;
   return Math.max(1, Math.ceil((metaDe(m).conv - antes) / Math.max(1, rango(s, m.hasta).filter(habil).length)));
 }
@@ -81,7 +84,7 @@ const portada = (t, sub, extra = "") => `<div class="bg-noche text-white"><div c
 let S, calMes;
 function saludo(s, n) {
   const zona = D.papelerias.rutas[0].zona;
-  if (s > hoyReal()) return [`Empezamos el ${largo(s)}`, `La primera ruta es ${zona}. Mientras llega el día, aliste las tarjetas y practique la conversación en voz alta.`];
+  if (s === hoyReal() && s < D.plan.inicio) return [`Empezamos el ${largo(D.plan.inicio)}`, `La primera ruta es ${zona}. Desde hoy puede anotar lo que venda: queda guardado, y las metas empiezan a sumar ese día.`];
   if (s === D.plan.inicio && s === hoyReal() && !n && !dia(s).conv) return ["Hoy tocamos la primera puerta", `La ruta empieza en ${zona}. Lleve tarjetas, una sonrisa y una buena pregunta.`];
   if (s < hoyReal()) return [n === 5 ? "Ese día lo dimos todo" : `Ese día dimos ${n} de 5 pasos`, "Puede corregir las cifras cuando lo necesite."];
   if (!habil(s)) return ["Hoy descansamos", "Los domingos y festivos no rompen su racha. Si trabajó, puede anotarlo."];
@@ -114,10 +117,10 @@ function tarjetaDia(T, d) {
     <div class="tarjeta-pie"><button class="boton ${b.id ? "boton-azul" : "boton-linea"} flex-1" ${S > hoyReal() ? "disabled" : ""}>${b.id ? "Guardar cambio" : T.b}</button>${b.id ? `<button type="button" class="boton boton-linea" data-a="mov-cancelar" data-t="${T.t}">Cancelar</button>` : ""}</div></form>`;
 }
 function vistaHoy() {
-  const ps = pasosDia(S), n = completos(S), [t, sub] = saludo(S, n), m = mesDe(S), g = metaDe(m), tot = totales(m.desde, m.hasta), r = ritmo(m), k = racha(), d = dia(S), act = ps.findIndex(x => x.v < x.m), falta = Math.max(0, g.ingresos - tot.ingresos), ult = S >= hoyReal() || S >= D.plan.fin;
-  const pub = D.conversacion.publicaciones, idea = pub[Math.round((fecha(S) - fecha(D.plan.inicio)) / 864e5) % pub.length];
+  const ps = pasosDia(S), n = completos(S), [t, sub] = saludo(S, n), m = mesDe(S), g = metaDe(m), tot = totales(m.desde, m.hasta), r = ritmo(m), k = racha(), d = dia(S), act = ps.findIndex(x => x.v < x.m), falta = Math.max(0, g.ingresos - tot.ingresos), ult = S >= hoyReal();
+  const pub = D.conversacion.publicaciones, idea = pub[Math.round((fecha(limitar(S)) - fecha(D.plan.inicio)) / 864e5) % pub.length];
   $("#v-hoy").innerHTML = `<div class="bg-noche text-white"><div class="marco pt-5 pb-12 md:pb-16">
-    <div class="flex flex-wrap items-center gap-1"><button class="paso" data-a="dia" data-n="-1" aria-label="Día anterior" ${S <= D.plan.inicio ? "disabled" : ""}>&#8249;</button><p class="min-w-48 text-center font-semibold first-letter:uppercase">${largo(S)}</p><button class="paso" data-a="dia" data-n="1" aria-label="Día siguiente" ${ult ? "disabled" : ""}>&#8250;</button>${S !== limitar(hoyReal()) ? '<button class="boton text-ambar" data-a="hoy">Volver a hoy</button>' : ""}</div>
+    <div class="flex flex-wrap items-center gap-1"><button class="paso" data-a="dia" data-n="-1" aria-label="Día anterior" ${S <= anotable("") ? "disabled" : ""}>&#8249;</button><p class="min-w-48 text-center font-semibold first-letter:uppercase">${largo(S)}</p><button class="paso" data-a="dia" data-n="1" aria-label="Día siguiente" ${ult ? "disabled" : ""}>&#8250;</button>${S !== hoyReal() ? '<button class="boton text-ambar" data-a="hoy">Volver a hoy</button>' : ""}</div>
     <div class="mt-5 grid gap-8 md:grid-cols-[minmax(0,5fr)_minmax(0,6fr)] md:items-center lg:gap-16">
       <div><h1 class="text-4xl leading-[1.08] font-bold lg:text-6xl">${t}</h1><p class="mt-4 max-w-md text-lg text-[#c9dcee]">${sub}</p><div class="mx-auto mt-6 max-w-44 md:mx-0 md:max-w-72">${manoSVG(ps)}</div></div>
       <ol class="space-y-2">${ps.map((x, i) => { const ok = x.v >= x.m, a = i === act; return `<li class="rounded-2xl ${a ? "bg-ambar p-5 text-noche" : "bg-white/7 px-4 py-2"}"><div class="flex items-center gap-3">
@@ -130,10 +133,16 @@ function vistaHoy() {
     <section id="cierre" class="scroll-mt-6"><h2 class="text-3xl font-bold md:text-4xl">¿Cómo nos fue hoy?</h2><p class="mt-2 text-lg text-gris">Anote cada cosa apenas ocurra, todas las veces que necesite. Se guarda al agregarla. Al final, cierre el día.</p>
       <div class="mt-6 grid gap-4 sm:grid-cols-2">${TARJETAS.map(T => tarjetaDia(T, d)).join("")}</div>
       ${saldo(d)}${d.cerrado ? '<p class="mt-5 text-lg font-semibold text-logro">Día cerrado. Si le faltó algo, agréguelo en su tarjeta.</p>' : `<button class="boton boton-ambar mt-5 w-full text-lg sm:w-auto" data-a="cerrar-dia" ${S > hoyReal() ? "disabled" : ""}>Cerrar el día</button>`}</section>
-    <aside class="space-y-12"><section><h2 class="text-3xl font-bold">${falta ? `A ${m.nombre.toLowerCase()} le faltan ${pesos(falta)}` : `${m.nombre}: meta cumplida`}</h2><p class="mt-2 mb-5 text-gris">Vamos en ${pesos(tot.ingresos)} de ${pesos(g.ingresos)}</p>${barra(tot.ingresos, g.ingresos, r, "Ingresos del mes")}${r > 0 && r < 1 ? `<p class="mt-3 text-sm text-gris">La marca naranja es el ritmo de hoy: ${pesos(g.ingresos * r)}.</p>` : ""}</section>
+    <aside class="space-y-12">${previo()}<section><h2 class="text-3xl font-bold">${falta ? `A ${m.nombre.toLowerCase()} le faltan ${pesos(falta)}` : `${m.nombre}: meta cumplida`}</h2><p class="mt-2 mb-5 text-gris">Vamos en ${pesos(tot.ingresos)} de ${pesos(g.ingresos)}</p>${barra(tot.ingresos, g.ingresos, r, "Ingresos del mes")}${r > 0 && r < 1 ? `<p class="mt-3 text-sm text-gris">La marca naranja es el ritmo de hoy: ${pesos(g.ingresos * r)}.</p>` : ""}</section>
       <section>${calendario()}<p class="mt-5 text-lg"><strong class="titulo text-3xl">${cuantos(k, "día", "días")}</strong> ${k === 1 ? "seguido" : "seguidos"} de cumplirse la palabra</p></section>${proxima()}</aside></div>`;
 }
 let editaPorque = false;
+/* Lo anotado antes del inicio: se ve y se corrige aquí, sin mezclarse con las metas. */
+function previo() {
+  const a = D.plan.inicio, l = Object.keys(E.dias).sort().filter(k => k < a && (E.dias[k].cerrado || vigentes(E.dias[k]).length)); if (!l.length) return "";
+  const t = totales("", sumar(a, -1));
+  return `<section><h2 class="text-3xl font-bold">Antes del inicio: ${pesos(t.ingresos)}</h2><p class="mt-2 text-gris">Ventas y cobros anotados antes del ${fecha(a).toLocaleDateString("es-CO", { day: "numeric", month: "long" })}. No suman en las metas.</p><ul class="mt-3">${l.map(k => `<li><button class="boton-dia" data-a="ver-dia" data-s="${k}"><span>${largo(k)}</span><strong>${pesos(E.dias[k].vprod + E.dias[k].vserv + E.dias[k].vplan)}</strong></button></li>`).join("")}</ul></section>`;
+}
 function calendario() {
   const i = D.plan.meses.findIndex(m => m.id === calMes), m = D.plan.meses[i], h = hoyReal();
   return `<div class="flex items-center justify-between"><h2 class="text-3xl font-bold">${m.nombre}</h2><div class="flex gap-2"><button class="boton boton-linea px-4!" data-a="cal" data-n="-1" aria-label="Mes anterior" ${i ? "" : "disabled"}>&#8249;</button><button class="boton boton-linea px-4!" data-a="cal" data-n="1" aria-label="Mes siguiente" ${i < 5 ? "" : "disabled"}>&#8250;</button></div></div>
@@ -162,7 +171,7 @@ function errorTarjeta(t, r) { const f = $(`[data-tarjeta="${t}"]`); $(".error", 
 /* ---------- Camino ---------- */
 let mesSel;
 function semana() {
-  const h = limitar(hoyReal()), a = sumar(h, -((fecha(h).getDay() + 6) % 7)), t = totales(a, h), n = nombresDe(a, h), l = [];
+  const h = hoyReal(), a = sumar(h, -((fecha(h).getDay() + 6) % 7)), t = totales(a, h), n = nombresDe(a, h), l = [];
   if (t.conv) l.push(`Esta semana habló con <strong>${cuantos(t.conv, "persona", "personas")}</strong>.`);
   if (t.vis) l.push(`Esta semana tocó <strong>${cuantos(t.vis, "puerta", "puertas")}</strong>.`);
   if (n.length) l.push(`Esta semana aprendió ${n.length === 1 ? "el nombre" : "los nombres"} de <strong>${esc(lista(n.slice(0, 6)))}</strong>.`);
@@ -176,7 +185,7 @@ function vistaCamino() {
   const rt = ms.reduce((s, x) => s + ritmo(x), 0), dif = t.ingresos - g.ingresos * r;
   const est = r === 0 ? "Este tramo todavía no empieza. Lo que haga hoy lo prepara." : t.ingresos >= g.ingresos ? "Llegamos a esta torre. Lo que siga sumando nos impulsa a la próxima." : r >= 1 ? `Este tramo cerró a ${pesos(g.ingresos - t.ingresos)} de la meta. Miremos qué funcionó y sigamos.` : dif >= 0 ? `Vamos ${pesos(dif)} por delante del ritmo. Sostengámoslo.` : `Estamos a ${pesos(-dif)} del ritmo. Lo que más nos acerca es conversar con más personas esta semana.`;
   const rein = Math.max(0, t.resultado) * D.plan.reinversion, libre = Math.max(0, t.resultado) - rein, base = Math.max(t.ingresos, t.costo + t.gastos), pt = [["Mercancía", t.costo, "#0b447a"], ["Gastos", t.gastos, "#8fb0cc"], ["Para reinvertir", rein, "#f2a12b"], ["Queda libre", libre, "#177245"]];
-  const nombres = nombresDe(D.plan.inicio, D.plan.fin), hs = hitos();
+  const nombres = nombresDe("", hoyReal()), hs = hitos();
   $("#v-camino").innerHTML = `${portada(`De ${millones(metas[0])} a ${millones(metas[5])} millones al mes, torre por torre`, `Manizales aprendió a subir montañas por cable. Nosotros vamos igual: un tramo, luego el siguiente. Hemos recorrido ${pesos(todo.ingresos)}.`)}
   <div class="bg-noche"><div class="hidden md:block">${cableSVG(1280, metas, pos, rt, i)}</div><div class="md:hidden">${cableSVG(520, metas, pos, rt, i)}</div></div>
   <div class="grid grid-cols-6" role="group" aria-label="Elegir mes">${ms.map((x, j) => `<button class="torre ${j === i ? "activa" : ""}" data-a="mes" data-id="${x.id}" aria-pressed="${j === i}"><span class="titulo block font-bold sm:text-lg"><span class="sm:hidden">${x.nombre.slice(0, 3)}</span><span class="hidden sm:inline">${x.nombre}</span></span><span class="block text-xs sm:text-sm">$${millones(metas[j])} M</span></button>`).join("")}</div>
@@ -271,7 +280,7 @@ function animarDedos(p) { $$("#mano .dedo-lleno").forEach((r, i) => { const f = 
 function celebrar(antes) { if (completos(S) === 5 && antes < 5) $("#mano")?.classList.add("celebra"); }
 function descargar(n, t, tipo) { const u = URL.createObjectURL(new Blob([t], { type: tipo })), a = Object.assign(document.createElement("a"), { href: u, download: n }); document.body.append(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(u), 1000); }
 const celda = v => { let t = String(v ?? ""); if (/^[=+\-@\t\r]/.test(t)) t = "'" + t; return `"${t.replace(/"/g, '""')}"`; };
-function irDia(s) { const h = hoyReal(); S = limitar(s); if (S > h && h >= D.plan.inicio) S = h; calMes = mesDe(S).id; borrador = {}; pintar(); }
+function irDia(s) { S = anotable(s); calMes = mesDe(S).id; borrador = {}; pintar(); }
 function moverGuion(i) { pasoG = i; pintar(); $("#ensayo").scrollIntoView({ block: "start" }); $("#paso-g").focus({ preventScroll: true }); }
 
 const ACCIONES = {
@@ -327,7 +336,7 @@ function escuchar() {
     else if (x.dataset.tarea) { const k = x.dataset.tarea; cambiar(() => E.tareas[k] = { v: x.checked, m: Date.now() }, x.checked ? "Compromiso cumplido" : ""); repintar(`[data-tarea="${k}"]`); }
     else if (id && x.name === "estado") {
       const e2 = EST(), t = tienda(id), i = Number(x.value), era = e2.indexOf(t.estado), h = hoyReal(); let v = t.visita;
-      cambiar(() => { if (!era && i && h >= D.plan.inicio && h <= D.plan.fin) { v = h; tocarDia(h, { vis: dia(h).vis + 1 }); } else if (!i && v) { tocarDia(v, { vis: Math.max(0, dia(v).vis - 1) }); v = ""; } tocarTienda(id, { estado: e2[i], visita: v }); }, !era && i ? (i === 3 ? "¡Ya somos socios! Visita sumada a hoy." : (h >= D.plan.inicio ? "Puerta tocada. Visita sumada a hoy." : "Guardado. Las visitas cuentan desde el inicio del plan.")) : i === 3 ? "¡Ya somos socios!" : "");
+      cambiar(() => { if (!era && i) { v = h; tocarDia(h, { vis: dia(h).vis + 1 }); } else if (!i && v) { tocarDia(v, { vis: Math.max(0, dia(v).vis - 1) }); v = ""; } tocarTienda(id, { estado: e2[i], visita: v }); }, !era && i ? (i === 3 ? "¡Ya somos socios! Visita sumada a hoy." : "Puerta tocada. Visita sumada a hoy.") : i === 3 ? "¡Ya somos socios!" : "");
       abrirTienda(id); $(`#dialogo [value="${i}"]`).focus(); repintar();
     }
     else if (id && x.dataset.c) { const c = x.dataset.c; cambiar(() => tocarTienda(id, { [c]: c === "referidos" ? num(x.value) : x.value }), "Guardado"); }
@@ -344,6 +353,6 @@ function escuchar() {
 const escribiendo = () => $("#dialogo").open || /^(INPUT|TEXTAREA|SELECT)$/.test(document.activeElement?.tagName || "");
 (async () => {
   try { await cargarPlan(); } catch { $("#v-hoy").innerHTML = '<p class="marco py-10 text-lg">No se pudieron leer los archivos de la carpeta «datos». Revise que estén completos y que cada JSON sea válido.</p>'; return; }
-  abrirAvance(); S = limitar(hoyReal()); calMes = mesSel = mesDe(S).id; nube.avisar = c => { pintarNube(); if (c && !escribiendo()) repintar(); };
+  abrirAvance(); S = hoyReal(); calMes = mesSel = mesDe(S).id; nube.avisar = c => { pintarNube(); if (c && !escribiendo()) repintar(); };
   escuchar(); ruta(); pintarNube(); sincronizar();
 })();

@@ -64,6 +64,10 @@ La app crea `registro.json` y lo actualiza unos segundos después de cada cambio
 
 La app publicada es visible para quien tenga la dirección. Eso incluye metas, papelerías, guion y `plan.html`. Sus ventas, notas y nombres no están ahí: viven en su navegador y en el repositorio privado. No suba un `registro.json` al repositorio de la app.
 
+## Anotar antes del inicio
+
+Puede anotar desde 60 días antes de la fecha de inicio. Esas entradas se guardan y se ven en **Hoy**, bajo «Antes del inicio», pero no suman en las metas del plan.
+
 ## Cambiar la fecha de inicio
 
 1. En `datos/plan.json`, ponga la misma fecha en `"inicio"` y en el primer `"desde"`, dentro de Enero. Use el formato `2027-01-04`.

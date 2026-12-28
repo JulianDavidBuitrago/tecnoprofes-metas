@@ -51,6 +51,8 @@ textarea.campo { min-height: 84px; }
 .entrada-botones button { min-height: 44px; font-size: .9rem; font-weight: 600; color: #0b447a; text-decoration: underline; text-underline-offset: 4px; }
 [data-tarjeta] > .grid { align-items: end; }
 .ancho { grid-column: 1 / -1; }
+.boton-dia { width: 100%; min-height: 48px; display: flex; align-items: center; justify-content: space-between; gap: 1rem; text-align: left; border-bottom: 1.5px solid #dcebf7; color: #0b447a; font-weight: 600; }
+.boton-dia span::first-letter { text-transform: uppercase; }
 .tarjeta-pie { display: flex; flex-wrap: wrap; gap: .5rem; margin-top: auto; padding-top: .75rem; }
 
 /* Barras de avance: la marca vertical es donde debería ir hoy */
